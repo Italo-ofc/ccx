@@ -1,0 +1,645 @@
+ <!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Estoque Equip - Controle Individual</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+
+    <script
+
+src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+        body { font-family: 'Inter', system_ui, sans-serif; }
+
+        .delete-btn:hover { transform: scale(1.15); }
+
+    </style>
+
+</head>
+
+<body class="bg-slate-50">
+
+
+    <!-- LOGIN -->
+
+
+    <div id="login-screen" class="min-h-screen flex items-center
+
+justify-center bg-gradient-to-br from-blue-600 to-indigo-700">
+
+        <div class="bg-white rounded-3xl shadow-2xl p-10 w-full max-w-md mx-4">
+
+            <div class="flex flex-col items-center mb-8">
+
+
+                <div class="w-20 h-20 bg-blue-600 text-white
+
+rounded-2xl flex items-center justify-center text-5xl shadow-inner
+
+mb-4">📦</div>
+
+                <h1 class="text-3xl font-semibold text-slate-900">Estoque Equip</h1>
+
+                <p class="text-slate-500 mt-2">Controle Individual de Equipamentos</p>
+
+            </div>
+
+
+            <div class="space-y-6">
+
+                <div>
+
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Usuário</label>
+
+
+                    <input id="username" type="text" value="admin"
+
+class="w-full px-4 py-3 border border-slate-300 rounded-2xl
+
+focus:outline-none focus:border-blue-500">
+
+                </div>
+
+                <div>
+
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Senha</label>
+
+
+                    <input id="password" type="password" value="123"
+
+class="w-full px-4 py-3 border border-slate-300 rounded-2xl
+
+focus:outline-none focus:border-blue-500">
+
+                </div>
+
+
+                <button onclick="fazerLogin()" class="w-full
+
+bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 rounded-2xl
+
+transition-all">
+
+                    Entrar no Sistema
+
+                </button>
+
+                <p class="text-center text-xs text-slate-500">Demonstração • admin / 123</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- APP PRINCIPAL -->
+
+    <div id="main-app" class="hidden min-h-screen">
+
+        <nav class="bg-white border-b shadow-sm sticky top-0 z-50">
+
+            <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+
+                <div class="flex items-center gap-3">
+
+
+                    <div class="w-10 h-10 bg-blue-600 text-white
+
+rounded-2xl flex items-center justify-center text-2xl">📦</div>
+
+                    <h1 class="text-2xl font-bold text-slate-900">Estoque Equip</h1>
+
+                </div>
+
+                <div class="flex items-center gap-4">
+
+                    <span id="user-name" class="text-sm font-medium text-slate-700">Admin</span>
+
+
+                    <button onclick="fazerLogout()" class="px-5 py-2
+
+text-sm font-medium text-red-600 hover:bg-red-50 rounded-2xl
+
+transition">Sair</button>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+
+        <div class="flex">
+
+            <!-- Menu Lateral -->
+
+            <div class="w-64 bg-white h-[calc(100vh-73px)] border-r p-6 space-y-2">
+
+
+                <div onclick="showSection('dashboard')"
+
+class="nav-item flex items-center gap-3 px-4 py-3 rounded-2xl
+
+hover:bg-slate-100 cursor-pointer active">📊 Dashboard</div>
+
+
+                <div onclick="showSection('entrada')"
+
+class="nav-item flex items-center gap-3 px-4 py-3 rounded-2xl
+
+hover:bg-slate-100 cursor-pointer">➕ Entrada</div>
+
+
+                <div onclick="showSection('saida')" class="nav-item
+
+flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-slate-100
+
+cursor-pointer">➖ Saída</div>
+
+
+                <div onclick="showSection('historico')"
+
+class="nav-item flex items-center gap-3 px-4 py-3 rounded-2xl
+
+hover:bg-slate-100 cursor-pointer">📋 Histórico</div>
+
+
+                <div onclick="showSection('relatorio')"
+
+class="nav-item flex items-center gap-3 px-4 py-3 rounded-2xl
+
+hover:bg-slate-100 cursor-pointer">📄 Relatórios de manutençao</div>
+
+            </div>
+
+
+            <!-- Conteúdo Principal -->
+
+            <div class="flex-1 p-8 overflow-auto" style="height: calc(100vh - 73px);">
+
+
+                <!-- DASHBOARD -->
+
+                <div id="section-dashboard" class="section">
+
+                    <h2 class="text-3xl font-bold text-slate-900 mb-6">Dashboard - Equipamentos em Estoque</h2>
+
+                    <div id="lista-estoque" class="bg-white rounded-3xl shadow divide-y"></div>
+
+                </div>
+
+
+                <!-- ENTRADA -->
+
+                <div id="section-entrada" class="section hidden">
+
+                    <h2 class="text-3xl font-bold mb-8">Nova Entrada de Equipamento</h2>
+
+                    <div class="max-w-lg bg-white rounded-3xl p-8 shadow">
+
+                        <div class="space-y-6">
+
+                            <div>
+
+
+                                <label class="block text-sm
+
+font-medium mb-2">Nome do Equipamento <span
+
+class="text-red-500">*</span></label>
+
+
+                                <input id="nome-equip" type="text"
+
+class="w-full px-4 py-3 border rounded-2xl" placeholder="Ex: Elevador
+
+02, Chave 05, Notebook 01">
+
+                            </div>
+
+                            <div>
+
+                                <label class="block text-sm font-medium mb-2">Responsável</label>
+
+
+                                <input id="resp-entrada" type="text"
+
+value="João Silva" class="w-full px-4 py-3 border rounded-2xl">
+
+                            </div>
+
+
+                            <button onclick="registrarEntrada()"
+
+class="w-full bg-green-600 hover:bg-green-700 text-white py-4
+
+rounded-2xl font-semibold">
+
+                                ✅ Registrar Entrada
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SAÍDA -->
+
+                <div id="section-saida" class="section hidden">
+
+                    <h2 class="text-3xl font-bold mb-8">Nova Saída de Equipamento</h2>
+
+                    <div class="max-w-lg bg-white rounded-3xl p-8 shadow">
+
+                        <div class="space-y-6">
+
+                            <div>
+
+
+                                <label class="block text-sm
+
+font-medium mb-2">Nome do Equipamento <span
+
+class="text-red-500">*</span></label>
+
+
+                                <input id="nome-saida" type="text"
+
+class="w-full px-4 py-3 border rounded-2xl" placeholder="Ex: Elevador
+
+02">
+
+                            </div>
+
+                            <div>
+
+                                <label class="block text-sm font-medium mb-2">Responsável / Destino</label>
+
+
+                                <input id="resp-saida" type="text"
+
+value="Maria Oliveira" class="w-full px-4 py-3 border rounded-2xl">
+
+                            </div>
+
+
+                            <button onclick="registrarSaida()"
+
+class="w-full bg-red-600 hover:bg-red-700 text-white py-4 rounded-2xl
+
+font-semibold">
+
+                                ➖ Registrar Saída
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- HISTÓRICO -->
+
+                <div id="section-historico" class="section hidden">
+
+                    <div class="flex justify-between items-center mb-8">
+
+                        <h2 class="text-3xl font-bold">Histórico de Movimentações</h2>
+
+                        <div class="flex gap-3">
+
+
+                            <button onclick="gerarPDFHistorico()"
+
+class="px-6 py-3 bg-blue-600 text-white rounded-2xl
+
+hover:bg-blue-700">📄 Gerar PDF</button>
+
+
+                            <button onclick="enviarPDFPorEmail()"
+
+class="px-6 py-3 bg-emerald-600 text-white rounded-2xl
+
+hover:bg-emerald-700">✉️ Enviar por E-mail</button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="bg-white rounded-3xl overflow-hidden shadow">
+
+                        <table class="w-full">
+
+                            <thead class="bg-slate-100">
+
+                                <tr>
+
+                                    <th class="py-4 px-6 text-left">Data/Hora</th>
+
+                                    <th class="py-4 px-6 text-left">Tipo</th>
+
+                                    <th class="py-4 px-6 text-left">Equipamento</th>
+
+                                    <th class="py-4 px-6 text-left">Responsável</th>
+
+                                    <th class="py-4 px-6 text-center">Ações</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="tabela-historico" class="divide-y"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RELATÓRIOS -->
+
+                <div id="section-relatorio" class="section hidden">
+
+                    <h2 class="text-3xl font-bold mb-8">Relatórios em PDF</h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl">
+
+
+                        <button onclick="gerarPDFHistorico()"
+
+class="bg-white p-8 rounded-3xl shadow hover:shadow-lg text-center">
+
+                            <span class="text-6xl block mb-4">📋</span>
+
+                            <p class="font-semibold">Histórico Completo</p>
+
+                        </button>
+
+
+                        <button onclick="enviarPDFPorEmail()"
+
+class="bg-white p-8 rounded-3xl shadow hover:shadow-lg border-2
+
+border-emerald-200 text-center">
+
+                            <span class="text-6xl block mb-4">✉️</span>
+
+                            <p class="font-semibold text-emerald-700">Enviar por E-mail</p>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+    // Inicializamos as variáveis tentando carregar do LocalStorage ou criando arrays vazios
+    let historico = JSON.parse(localStorage.getItem('historico')) || [];
+    // O Set não pode ser salvo diretamente no JSON, então convertemos de Array para Set
+    let estoque = new Set(JSON.parse(localStorage.getItem('estoque')) || []);
+
+    function salvarDados() {
+        localStorage.setItem('historico', JSON.stringify(historico));
+        // Convertemos o Set para Array para poder salvar no LocalStorage
+        localStorage.setItem('estoque', JSON.stringify(Array.from(estoque)));
+    }
+
+    function fazerLogin() {
+        const user = document.getElementById('username').value.trim();
+        const pass = document.getElementById('password').value.trim();
+        if (user === "admin" && pass === "123") {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('user-name').textContent = user;
+            showSection('dashboard');
+            atualizarTudo();
+        } else {
+            alert("Usuário ou senha incorretos!\n\nUse: admin / 123");
+        }
+    }
+
+    function fazerLogout() { 
+        if (confirm("Sair do sistema?")) location.reload(); 
+    }
+
+    function showSection(section) {
+        document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+        document.getElementById(`section-${section}`).classList.remove('hidden');
+        
+        // Remove destaque de todos os itens do menu e adiciona ao selecionado
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('bg-slate-100', 'font-semibold'));
+        event?.currentTarget?.classList.add('bg-slate-100', 'font-semibold');
+    }
+
+    // ====================== ENTRADA ======================
+    function registrarEntrada() {
+        const nome = document.getElementById('nome-equip').value.trim();
+        const resp = document.getElementById('resp-entrada').value.trim();
+
+        if (!nome || !resp) {
+            alert("Preencha o nome do equipamento e o responsável!");
+            return;
+        }
+
+        if (estoque.has(nome)) {
+            alert("Este equipamento já está registrado em estoque!");
+            return;
+        }
+
+        estoque.add(nome);
+
+        historico.unshift({
+            id: Date.now(),
+            data: new Date().toLocaleString('pt-BR'),
+            tipo: 'Entrada',
+            equipamento: nome,
+            responsavel: resp
+        });
+
+        salvarDados(); // SALVA NO LOCALSTORAGE
+        alert(`✅ Entrada registrada: ${nome}`);
+        limparCamposEntrada();
+        atualizarTudo();
+    }
+
+    // ====================== SAÍDA ======================
+    function registrarSaida() {
+        const nome = document.getElementById('nome-saida').value.trim();
+        const resp = document.getElementById('resp-saida').value.trim();
+
+        if (!nome || !resp) {
+            alert("Preencha o nome do equipamento e o responsável!");
+            return;
+        }
+
+        if (!estoque.has(nome)) {
+            alert("Este equipamento não está em estoque!");
+            return;
+        }
+
+        estoque.delete(nome);
+
+        historico.unshift({
+            id: Date.now(),
+            data: new Date().toLocaleString('pt-BR'),
+            tipo: 'Saída',
+            equipamento: nome,
+            responsavel: resp
+        });
+
+        salvarDados(); // SALVA NO LOCALSTORAGE
+        alert(`➖ Saída registrada: ${nome}`);
+        limparCamposSaida();
+        atualizarTudo();
+    }
+
+    function limparCamposEntrada() {
+        document.getElementById('nome-equip').value = '';
+    }
+
+    function limparCamposSaida() {
+        document.getElementById('nome-saida').value = '';
+    }
+
+    // ====================== APAGAR ======================
+    function apagarMovimentacao(id) {
+        if (!confirm("Apagar esta movimentação? O equipamento voltará ao status anterior.")) return;
+
+        const index = historico.findIndex(m => m.id === id);
+        if (index === -1) return;
+
+        const mov = historico[index];
+
+        if (mov.tipo === 'Entrada') {
+            estoque.delete(mov.equipamento);
+        } else if (mov.tipo === 'Saída') {
+            estoque.add(mov.equipamento);
+        }
+
+        historico.splice(index, 1);
+        salvarDados(); // ATUALIZA O LOCALSTORAGE
+        atualizarTudo();
+    }
+
+    // ====================== DASHBOARD ======================
+    function atualizarDashboard() {
+        const container = document.getElementById('lista-estoque');
+        container.innerHTML = '';
+
+        if (estoque.size === 0) {
+            container.innerHTML = `<div class="p-12 text-center text-slate-400">Nenhum equipamento em estoque no momento.</div>`;
+            return;
+        }
+
+        const ul = document.createElement('ul');
+        ul.className = "divide-y";
+
+        Array.from(estoque).sort().forEach(equip => {
+            const li = document.createElement('li');
+            li.className = "px-8 py-5 flex items-center justify-between hover:bg-slate-50";
+            li.innerHTML = `
+                <div class="flex items-center gap-4">
+                    <span class="text-2xl">🔧</span>
+                    <div>
+                        <p class="font-semibold text-lg">${equip}</p>
+                        <p class="text-green-600 text-sm">Em estoque</p>
+                    </div>
+                </div>
+                <span class="text-emerald-600 font-medium">✓ Disponível</span>
+            `;
+            ul.appendChild(li);
+        });
+
+        container.appendChild(ul);
+    }
+
+    function atualizarTabelaHistorico() {
+        const tbody = document.getElementById('tabela-historico');
+        tbody.innerHTML = '';
+
+        historico.forEach(mov => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50';
+            tr.innerHTML = `
+                <td class="py-4 px-6 text-sm text-slate-600">${mov.data}</td>
+                <td class="py-4 px-6">
+                    <span class="px-4 py-1 rounded-full text-xs font-medium ${mov.tipo === 'Entrada' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                        ${mov.tipo}
+                    </span>
+                </td>
+                <td class="py-4 px-6 font-medium text-slate-800">${mov.equipamento}</td>
+                <td class="py-4 px-6 text-slate-600">${mov.responsavel}</td>
+                <td class="py-4 px-6 text-center">
+                    <button onclick="apagarMovimentacao(${mov.id})" 
+                            class="delete-btn bg-red-100 hover:bg-red-200 text-red-600 px-5 py-2 rounded-2xl text-sm font-medium transition-all">
+                        🗑 Apagar
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function atualizarTudo() {
+        atualizarDashboard();
+        atualizarTabelaHistorico();
+    }
+
+    // ====================== PDF ======================
+    function gerarPDFHistorico() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(20);
+        doc.text("RELATÓRIO DE MANUTENÇÃO", 105, 20, { align: "center" });
+        doc.setFontSize(12);
+        doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 20, 35);
+
+        const tabela = historico.map(m => [m.data, m.tipo, m.equipamento, m.responsavel]);
+
+        doc.autoTable({
+            head: [['Data/Hora', 'Tipo', 'Equipamento', 'Responsável']],
+            body: tabela,
+            startY: 45,
+            styles: { fontSize: 10 },
+            headStyles: { fillColor: [59, 130, 246] }
+        });
+
+        doc.save(`Estoque_Individual_${new Date().toISOString().slice(0,10)}.pdf`);
+    }
+
+    // Inicialização ao carregar a página
+    window.onload = () => {
+        atualizarTudo();
+    };
+</script>
+    
+
+</body> 
